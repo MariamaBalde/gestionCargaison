@@ -1,0 +1,250 @@
+{
+    "cargaisons": [
+        {
+            "id": "CG-L9X2N3-4A5B6",
+            "numero": "CG-L9X2N3-4A5B6",
+            "type": "Maritime",
+            "distance": 1200,
+            "poidsMax": 2000,
+            "produits": [],
+            "lieuDepart": {
+                "latitude": 14.6928,
+                "longitude": -17.4467,
+                "nom": "Dakar"
+            },
+            "lieuArrivee": {
+                "latitude": 48.8566,
+                "longitude": 2.3522,
+                "nom": "Paris"
+            },
+            "etatAvancement": "EN_ATTENTE",
+            "etatGlobal": "OUVERT",
+            "dateCreation": "2024-01-15T10:00:00.000Z",
+            "dateDepart": null,
+            "dateArrivee": null
+        },
+        {
+            "id": "CG-M8Y1N4-7C8D9",
+            "numero": "CG-M8Y1N4-7C8D9",
+            "type": "Aérienne",
+            "distance": 800,
+            "poidsMax": 1000,
+            "produits": [],
+            "lieuDepart": {
+                "latitude": 14.6928,
+                "longitude": -17.4467,
+                "nom": "Dakar"
+            },
+            "lieuArrivee": {
+                "latitude": 43.6047,
+                "longitude": 1.4442,
+                "nom": "Toulouse"
+            },
+            "etatAvancement": "EN_COURS",
+            "etatGlobal": "FERME",
+            "dateCreation": "2024-01-14T08:30:00.000Z",
+            "dateDepart": "2024-01-15T06:00:00.000Z",
+            "dateArrivee": null
+        },
+        {
+            "id": "CG-689e571050793-3B2976",
+            "numero": "CG-JZFGKY-P1M1K5",
+            "type": "Routière",
+            "distance": 277.62,
+            "poidsMax": 1500,
+            "produits": [],
+            "lieuDepart": {
+                "latitude": 45.764,
+                "longitude": 4.8357,
+                "nom": "Lyon"
+            },
+            "lieuArrivee": {
+                "latitude": 43.2965,
+                "longitude": 5.3698,
+                "nom": "Marseille"
+            },
+            "etatAvancement": "EN_ATTENTE",
+            "etatGlobal": "OUVERT",
+            "dateCreation": "2025-08-14T21:37:20+00:00",
+            "dateDepart": null,
+            "dateArrivee": null
+        },
+        {
+            "id": "CG-68a0d2669a6f7-C2C701",
+            "numero": "CG-JB2I78-8MDHL4",
+            "type": "Routière",
+            "distance": 2260.55,
+            "poidsMax": 1500,
+            "produits": [],
+            "lieuDepart": {
+                "latitude": 45.764,
+                "longitude": 4.8357,
+                "nom": "Dakar"
+            },
+            "lieuArrivee": {
+                "latitude": 43.2965,
+                "longitude": 33.2965,
+                "nom": "Ziguinchor"
+            },
+            "etatAvancement": "EN_ATTENTE",
+            "etatGlobal": "OUVERT",
+            "dateCreation": "2025-08-16T18:48:06+00:00",
+            "dateDepart": null,
+            "dateArrivee": null
+        },
+        {
+            "id": "CG-68a0fa6b5c669-875955",
+            "numero": "CG-COFUPE-Y068SK",
+            "type": "Maritime",
+            "distance": 2832.35,
+            "poidsMax": 1500,
+            "produits": [],
+            "lieuDepart": {
+                "latitude": 14.234,
+                "longitude": 11.331,
+                "nom": "Tambacounda"
+            },
+            "lieuArrivee": {
+                "latitude": 38.123,
+                "longitude": 1.3522,
+                "nom": "Thies"
+            },
+            "etatAvancement": "EN_ATTENTE",
+            "etatGlobal": "OUVERT",
+            "dateCreation": "2025-08-16T21:38:51+00:00",
+            "dateDepart": null,
+            "dateArrivee": null
+        },
+        {
+            "id": "CG-68a0fad8a6139-D87A51",
+            "numero": "CG-D3SRFA-9SHSAU",
+            "type": "Maritime",
+            "distance": 2512.84,
+            "poidsMax": 1500,
+            "produits": [],
+            "lieuDepart": {
+                "latitude": 11.6921,
+                "longitude": 17.1134,
+                "nom": "Tambacounda"
+            },
+            "lieuArrivee": {
+                "latitude": 28.8556,
+                "longitude": 1.3522,
+                "nom": "Thies"
+            },
+            "etatAvancement": "EN_ATTENTE",
+            "etatGlobal": "OUVERT",
+            "dateCreation": "2025-08-16T21:40:40+00:00",
+            "dateDepart": null,
+            "dateArrivee": null
+        },
+        {
+            "id": "CG-68a112e523428-24E916",
+            "numero": "CG-8FO43V-32HTLV",
+            "type": "Maritime",
+            "distance": 4168.33,
+            "poidsMax": 1050,
+            "produits": [],
+            "lieuDepart": {
+                "latitude": 14.6928,
+                "longitude": -17.4466,
+                "nom": "Pikine"
+            },
+            "lieuArrivee": {
+                "latitude": 48.8556,
+                "longitude": 1.3522,
+                "nom": "Thies"
+            },
+            "etatAvancement": "EN_ATTENTE",
+            "etatGlobal": "OUVERT",
+            "dateCreation": "2025-08-16T23:23:17+00:00",
+            "dateDepart": null,
+            "dateArrivee": null
+        }
+    ],
+    "clients": [
+        {
+            "id": "CLI-001",
+            "nom": "Diallo",
+            "prenom": "Amadou",
+            "telephone": "+221701234567",
+            "adresse": "Plateau, Dakar, Sénégal",
+            "email": "amadou.diallo@email.com"
+        },
+        {
+            "id": "CLI-002",
+            "nom": "Ndiaye",
+            "prenom": "Fatou",
+            "telephone": "+221709876543",
+            "adresse": "Medina, Dakar, Sénégal",
+            "email": "fatou.ndiaye@email.com"
+        },
+        {
+            "id": "CLI-689e5710526d5-5AF751",
+            "nom": "Dupont",
+            "prenom": "Marie",
+            "telephone": "+33612345678",
+            "adresse": "123 Rue de la Paix, 75001 Paris",
+            "email": "marie.dupont@email.com",
+            "dateCreation": "2025-08-14T21:37:20+00:00"
+        }
+    ],
+    "colis": [
+        {
+            "id": "COL-001",
+            "code": "COL-L9X2N3-AB4C5D",
+            "expediteurId": "CLI-001",
+            "destinataireId": "CLI-002",
+            "nombreColis": 2,
+            "poidsTotal": 15.5,
+            "typeCargaison": "Maritime",
+            "prix": 15500,
+            "etat": "EN_ATTENTE",
+            "dateCreation": "2024-01-15T10:30:00.000Z",
+            "dateArrivee": null,
+            "dateRecuperation": null,
+            "cargaisonId": "CG-L9X2N3-4A5B6",
+            "produits": [
+                {
+                    "libelle": "Vêtements",
+                    "poids": 8.5,
+                    "type": "Matériel"
+                },
+                {
+                    "libelle": "Documents",
+                    "poids": 7,
+                    "type": "Matériel"
+                }
+            ]
+        }
+    ],
+    "produits": [
+        {
+            "id": "PROD-001",
+            "libelle": "Riz Jasmin",
+            "type": "Alimentaire",
+            "poids": 25,
+            "fragile": false
+        },
+        {
+            "id": "PROD-002",
+            "libelle": "Ordinateur Portable",
+            "type": "Matériel",
+            "poids": 2.5,
+            "fragile": true
+        },
+        {
+            "id": "PROD-003",
+            "libelle": "Médicaments",
+            "type": "Chimique",
+            "poids": 1.2,
+            "fragile": false,
+            "toxicite": 3
+        }
+    ],
+    "parametres": {
+        "prixMinimum": 10000,
+        "delaiArchivageJours": 30,
+        "deviseDefaut": "F CFA"
+    }
+}

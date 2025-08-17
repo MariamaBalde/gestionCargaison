@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CargoManager Pro - Gestion des Cargaisons</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .border-b-3 {
+            border-bottom-width: 3px;
+        }
+        .gradient-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .status-badge {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-gradient-to-r from-blue-600 to-blue-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center">
+                    <div class="bg-white rounded-full p-3 mr-4 shadow-md">
+                        <div class="relative">
+                            <i class="fas fa-shipping-fast text-2xl text-blue-600"></i>
+                            <i class="fas fa-globe text-xs text-green-500 absolute -top-1 px-3 py-1 -right-1"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white">CargoManager Pro</h1>
+                        <p class="text-blue-200 text-sm">Gestion complète des cargaisons</p>
+                    </div>
+                </div>
+                <div class="text-white text-right">
+                    <!-- Sélecteur de mode utilisateur -->
+                    <div class="mb-2">
+                        <select id="userMode" onchange="changeUserMode()" class="bg-blue-500 border border-blue-400 rounded px-3 py-1 text-sm">
+                            <option value="gestionnaire">👨‍💼 Mode Gestionnaire</option>
+                            <option value="client">👤 Mode Client Public</option>
+                        </select>
+                    </div>
+                    <p class="text-xs text-blue-200">Maritime • Aérienne • Routière</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="gestionnaire-nav" class="flex space-x-8">
+                <button onclick="showTab('dashboard')"
+                    class="nav-btn flex items-center px-3 py-4 border-b-3 border-blue-500 text-blue-600 font-semibold text-sm bg-blue-50 rounded-t-lg">
+                    <i class="fas fa-tachometer-alt mr-2"></i>
+                    Tableau de bord
+                </button>
+                <button onclick="showTab('products')"
+                    class="nav-btn gestionnaire-only flex items-center px-3 py-4 border-b-2 border-transparent text-gray-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 font-semibold text-sm rounded-t-lg transition-all">
+                    <i class="fas fa-box mr-2"></i>
+                    Produits
+                </button>
+                <button onclick="showTab('cargaisons')"
+                    class="nav-btn gestionnaire-only flex items-center px-3 py-4 border-b-2 border-transparent text-gray-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 font-semibold text-sm rounded-t-lg transition-all">
+                    <i class="fas fa-truck mr-2"></i>
+                    Cargaisons
+                </button>
+                <button onclick="showTab('clients')"
+                    class="nav-btn gestionnaire-only flex items-center px-3 py-4 border-b-2 border-transparent text-gray-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 font-semibold text-sm rounded-t-lg transition-all">
+                    <i class="fas fa-users mr-2"></i>
+                    Clients & Colis
+                </button>
+                <button onclick="showTab('recherche')"
+                    class="nav-btn gestionnaire-only flex items-center px-3 py-4 border-b-2 border-transparent text-gray-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 font-semibold text-sm rounded-t-lg transition-all">
+                    <i class="fas fa-search mr-2"></i>
+                    Recherche
+                </button>
+                <button onclick="showTab('suivi')"
+                    class="nav-btn flex items-center px-3 py-4 border-b-2 border-transparent text-gray-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 font-semibold text-sm rounded-t-lg transition-all">
+                    <i class="fas fa-map-marker-alt mr-2"></i>
+                    Suivi Colis
+                </button>
+            </div>
+            
+            <!-- Navigation simplifiée pour clients -->
+            <div id="client-nav" class="flex space-x-8 hidden">
+                <button onclick="showTab('suivi')"
+                    class="nav-btn flex items-center px-3 py-4 border-b-3 border-blue-500 text-blue-600 font-semibold text-sm bg-blue-50 rounded-t-lg">
+                    <i class="fas fa-map-marker-alt mr-2"></i>
+                    Suivi de mon Colis
+                </button>
+                <div class="flex items-center px-3 py-4 text-gray-500 text-sm">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    Entrez votre code de suivi pour suivre votre colis
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+
+        <div id="dashboard" class="tab-content px-4 py-6 sm:px-0">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white overflow-hidden shadow-lg rounded-xl card-hover">
+                    <div class="p-6 gradient-card">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-box text-white text-2xl"></i>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-white opacity-90 truncate">Total Produits</dt>
+                                    <dd class="text-2xl font-bold text-white">15</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-truck text-gray-400 text-xl"></i>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">Cargaisons Actives</dt>
+                                    <dd class="text-lg font-medium text-gray-900">8</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-ship text-gray-400 text-xl"></i>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">En Transit</dt>
+                                    <dd class="text-lg font-medium text-gray-900">3</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="text-green-500 font-bold text-xl">€</div>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">Revenus Total</dt>
+                                    <dd class="text-lg font-medium text-gray-900">45,300€</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                        Cargaisons Récentes
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                        Destination</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Coût
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="recentCargaisonsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="products" class="tab-content px-4 py-6 sm:px-0 hidden">
+            <div class="sm:flex sm:items-center mb-6">
+                <div class="sm:flex-auto">
+                    <h1 class="text-xl font-semibold text-gray-900">Gestion des Produits</h1>
+                    <p class="mt-2 text-sm text-gray-700">
+                        Liste de tous les produits disponibles pour les cargaisons.
+                    </p>
+                </div>
+                <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+                    <button onclick="openModal('productModal')"
+                        class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700">
+                        <i class="fas fa-plus mr-2"></i>
+                        Ajouter un produit
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white shadow rounded-lg overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Produit</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Poids</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fragile</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="productsTable">
+                        <!-- Les produits seront ajoutés dynamiquement ici -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="cargaisons" class="tab-content px-4 py-6 sm:px-0 hidden">
+            <div class="sm:flex sm:items-center mb-6">
+                <div class="sm:flex-auto">
+                    <h1 class="text-xl font-semibold text-gray-900">Gestion des Cargaisons</h1>
+                    <p class="mt-2 text-sm text-gray-700">
+                        Liste de toutes les cargaisons planifiées et en cours.
+                    </p>
+                </div>
+                <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+                    <button onclick="openModal('cargoModal')"
+                        class="inline-flex items-center justify-center rounded-md border border-transparent bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700">
+                        <i class="fas fa-plus mr-2"></i>
+                        Créer une cargaison
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" id="cargaisonsGrid">
+                <!-- Les cargaisons seront ajoutées dynamiquement ici -->
+            </div>
+        </div>
+
+        <!-- Onglet Clients & Colis -->
+        <div id="clients" class="tab-content px-4 py-6 sm:px-0 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Section Enregistrement Client -->
+                <div class="bg-white shadow rounded-lg p-6">
+                    <h2 class="text-lg font-semibold mb-4">Enregistrement Client</h2>
+                    <form id="clientForm" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Nom *</label>
+                                <input type="text" id="clientNom" required class="w-full p-2 border rounded-md">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Prénom *</label>
+                                <input type="text" id="clientPrenom" required class="w-full p-2 border rounded-md">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Téléphone *</label>
+                            <input type="tel" id="clientTelephone" required class="w-full p-2 border rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Adresse *</label>
+                            <textarea id="clientAdresse" required class="w-full p-2 border rounded-md" rows="2"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Email (facultatif)</label>
+                            <input type="email" id="clientEmail" class="w-full p-2 border rounded-md">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">
+                            Enregistrer Client
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Section Création Colis -->
+                <div class="bg-white shadow rounded-lg p-6">
+                    <h2 class="text-lg font-semibold mb-4">Création Colis</h2>
+                    <form id="colisForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Expéditeur</label>
+                            <select id="expediteurSelect" required class="w-full p-2 border rounded-md">
+                                <option value="">Sélectionner un client</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Destinataire</label>
+                            <select id="destinataireSelect" required class="w-full p-2 border rounded-md">
+                                <option value="">Sélectionner un client</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Nombre de colis</label>
+                                <input type="number" id="nombreColis" min="1" required class="w-full p-2 border rounded-md">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Type de cargaison</label>
+                                <select id="typeCargaisonColis" required class="w-full p-2 border rounded-md">
+                                    <option value="">Sélectionner</option>
+                                    <option value="Maritime">Maritime</option>
+                                    <option value="Aérienne">Aérienne</option>
+                                    <option value="Routière">Routière</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700">
+                            Créer Colis
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Liste des colis -->
+            <div class="mt-8 bg-white shadow rounded-lg">
+                <div class="px-6 py-4 border-b">
+                    <h3 class="text-lg font-semibold">Liste des Colis</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Code</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Expéditeur</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Destinataire</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">État</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Prix</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="colisTable" class="bg-white divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onglet Recherche -->
+        <div id="recherche" class="tab-content px-4 py-6 sm:px-0 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Recherche Cargaisons -->
+                <div class="bg-white shadow rounded-lg p-6">
+                    <h2 class="text-lg font-semibold mb-4">Recherche Cargaisons</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Recherche par code</label>
+                            <input type="text" id="searchCargaisonCode" placeholder="CG-XXX-XXX" class="w-full p-2 border rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Lieu de départ</label>
+                            <input type="text" id="searchLieuDepart" placeholder="Ex: Dakar" class="w-full p-2 border rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Lieu d'arrivée</label>
+                            <input type="text" id="searchLieuArrivee" placeholder="Ex: Paris" class="w-full p-2 border rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Type de cargaison</label>
+                            <select id="searchTypeCargaison" class="w-full p-2 border rounded-md">
+                                <option value="">Tous les types</option>
+                                <option value="Maritime">Maritime</option>
+                                <option value="Aérienne">Aérienne</option>
+                                <option value="Routière">Routière</option>
+                            </select>
+                        </div>
+                        <button onclick="rechercherCargaisons()" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">
+                            Rechercher
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recherche Colis -->
+                <div class="bg-white shadow rounded-lg p-6">
+                    <h2 class="text-lg font-semibold mb-4">Recherche Colis</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Code du colis</label>
+                            <input type="text" id="searchColisCode" placeholder="COL-XXX-XXX" class="w-full p-2 border rounded-md">
+                        </div>
+                        <button onclick="rechercherColis()" class="w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700">
+                            Rechercher
+                        </button>
+                        
+                        <!-- Actions rapides pour le colis trouvé -->
+                        <div id="colisActions" class="hidden space-y-2">
+                            <h3 class="font-semibold">Actions disponibles :</h3>
+                            <div class="flex gap-2">
+                                <button onclick="marquerColisRecupere()" class="flex-1 bg-green-600 text-white py-2 px-3 rounded-md text-sm">
+                                    Récupéré
+                                </button>
+                                <button onclick="marquerColisPerdu()" class="flex-1 bg-red-600 text-white py-2 px-3 rounded-md text-sm">
+                                    Perdu
+                                </button>
+                                <button onclick="archiverColis()" class="flex-1 bg-gray-600 text-white py-2 px-3 rounded-md text-sm">
+                                    Archiver
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Résultats de recherche -->
+            <div id="searchResults" class="mt-8 bg-white shadow rounded-lg hidden">
+                <div class="px-6 py-4 border-b">
+                    <h3 class="text-lg font-semibold">Résultats de recherche</h3>
+                </div>
+                <div id="searchContent" class="p-6">
+                </div>
+            </div>
+        </div>
+
+        <!-- Onglet Suivi Colis -->
+        <div id="suivi" class="tab-content px-4 py-6 sm:px-0 hidden">
+            <div class="max-w-2xl mx-auto">
+                <div class="bg-white shadow rounded-lg p-8">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Suivi de Colis</h2>
+                        <p class="text-gray-600">Entrez votre code de suivi pour connaître l'état de votre colis</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Code de suivi</label>
+                            <input type="text" id="suiviCode" placeholder="COL-XXX-XXX" 
+                                   class="w-full p-3 border-2 rounded-lg text-center text-lg font-mono">
+                        </div>
+                        <button onclick="suivreColis()" class="w-full bg-blue-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-blue-700">
+                            Suivre mon colis
+                        </button>
+                    </div>
+
+                    <div id="suiviResults" class="mt-8 hidden">
+                        <div class="border-t pt-6">
+                            <div id="suiviStatus" class="text-center">
+                                <!-- Statut du colis -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Import du service API -->
+    <script type="module" src="dist/ApiService.js"></script>
+    <script type="module" src="src/main.js"></script>
+
+    <div id="productModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 w-96 max-w-[90vw]">
+            <h3 class="text-lg font-semibold mb-4">Ajouter un Produit</h3>
+            <form id="productForm">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Nom du produit</label>
+                        <input type="text" id="productName" name="productName" class="w-full p-2 border rounded-md"
+                            placeholder="Ex: Pommes Bio" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Type</label>
+                        <select id="productType" name="productType" class="w-full p-2 border rounded-md" required>
+                            <option value="">Sélectionner un type</option>
+                            <option value="Alimentaire">Alimentaire</option>
+                            <option value="Chimique">Chimique</option>
+                            <option value="Matériel">Matériel</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Poids (kg)</label>
+                        <input type="number" id="productWeight" name="productWeight"
+                            class="w-full p-2 border rounded-md" placeholder="500" required>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="productFragile" name="productFragile" class="mr-2">
+                        <label for="productFragile" class="text-sm">Produit fragile</label>
+                    </div>
+                    <div class="flex gap-2 pt-4">
+                        <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">
+                            Ajouter
+                        </button>
+                        <button type="button" onclick="closeModal('productModal')"
+                            class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-md hover:bg-gray-300">
+                            Annuler
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="cargoModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 w-[600px] max-w-[90vw] max-h-[90vh] overflow-y-auto">
+            <h3 class="text-lg font-semibold mb-4">Créer une Cargaison (Gestionnaire)</h3>
+            <form id="cargoForm">
+                <div class="space-y-4">
+                    <!-- Numéro automatique (lecture seule) -->
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Numéro de cargaison</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="cargoNumero" name="cargoNumero"
+                                class="flex-1 p-2 border rounded-md" placeholder="Généré automatiquement">
+                            <button type="button" onclick="generateCargoNumber()" 
+                                class="px-3 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                        <small class="text-gray-500">Numéro unique généré automatiquement</small>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Type de cargaison *</label>
+                            <select id="cargoType" name="cargoType" class="w-full p-2 border rounded-md" required>
+                                <option value="">Sélectionner un type</option>
+                                <option value="Routière">Routière</option>
+                                <option value="Maritime">Maritime</option>
+                                <option value="Aérienne">Aérienne</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Distance (km) *</label>
+                            <input type="number" id="cargoDistance" name="cargoDistance"
+                                class="w-full p-2 border rounded-md" placeholder="100" min="1" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Poids maximum (kg)</label>
+                        <input type="number" id="cargoPoidsMax" name="cargoPoidsMax"
+                            class="w-full p-2 border rounded-md" placeholder="1000" min="100" value="1000">
+                        <small class="text-gray-500">Capacité maximale de poids pour cette cargaison</small>
+                    </div>
+
+                    <!-- Lieu de départ avec coordonnées -->
+                    <div class="border rounded-lg p-4 bg-gray-50">
+                        <h4 class="font-medium mb-3">📍 Lieu de départ</h4>
+                        <div class="space-y-2">
+                            <input type="text" id="cargoLieuDepart" name="cargoLieuDepart" required
+                                class="w-full p-2 border rounded-md" placeholder="Ex: Dakar, Sénégal">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="cargoLatDepart" name="cargoLatDepart" step="0.000001"
+                                    class="w-full p-2 border rounded-md text-sm" placeholder="Latitude (ex: 14.6928)">
+                                <input type="number" id="cargoLongDepart" name="cargoLongDepart" step="0.000001"
+                                    class="w-full p-2 border rounded-md text-sm" placeholder="Longitude (ex: -17.4467)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lieu d'arrivée avec coordonnées -->
+                    <div class="border rounded-lg p-4 bg-gray-50">
+                        <h4 class="font-medium mb-3">🎯 Lieu d'arrivée</h4>
+                        <div class="space-y-2">
+                            <input type="text" id="cargoLieuArrivee" name="cargoLieuArrivee" required
+                                class="w-full p-2 border rounded-md" placeholder="Ex: Paris, France">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="cargoLatArrivee" name="cargoLatArrivee" step="0.000001"
+                                    class="w-full p-2 border rounded-md text-sm" placeholder="Latitude (ex: 48.8566)">
+                                <input type="number" id="cargoLongArrivee" name="cargoLongArrivee" step="0.000001"
+                                    class="w-full p-2 border rounded-md text-sm" placeholder="Longitude (ex: 2.3522)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- États de la cargaison -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">État d'avancement</label>
+                            <select id="cargoEtatAvancement" name="cargoEtatAvancement" class="w-full p-2 border rounded-md">
+                                <option value="EN_ATTENTE" selected>En attente</option>
+                                <option value="EN_COURS">En cours</option>
+                                <option value="ARRIVE">Arrivé</option>
+                                <option value="EN_RETARD">En retard</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">État global</label>
+                            <select id="cargoEtatGlobal" name="cargoEtatGlobal" class="w-full p-2 border rounded-md">
+                                <option value="OUVERT" selected>Ouvert (peut recevoir des produits)</option>
+                                <option value="FERME">Fermé (aucun produit supplémentaire)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Informations calculées -->
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <h4 class="font-medium text-blue-800 mb-2">📊 Informations calculées</h4>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-600">Nombre de produits:</span>
+                                <span id="cargoNbProduits" class="font-medium ml-2">0</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">Prix total des colis:</span>
+                                <span id="cargoPrixTotal" class="font-medium ml-2">0 F</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 pt-4">
+                        <button type="submit" class="flex-1 bg-green-600 text-white py-2 rounded-md hover:bg-green-700">
+                            ✅ Créer la Cargaison
+                        </button>
+                        <button type="button" onclick="closeModal('cargoModal')"
+                            class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-md hover:bg-gray-300">
+                            Annuler
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Le nouveau système d'intégration API est dans src/main.js
+        // Ce script ne contient que les fonctions de base pour l'UI
+        
+        // Gestion des modals
+        window.onclick = function (event) {
+            const modals = document.querySelectorAll('.fixed.inset-0');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        };
+
+        // Fonctions d'interface de base (surchargées par main.js)
+        function showTab(tabName) {
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.add('hidden'));
+
+            document.getElementById(tabName).classList.remove('hidden');
+
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                btn.classList.remove('border-blue-500', 'text-blue-600', 'bg-blue-50', 'border-b-3');
+                btn.classList.add('border-transparent', 'text-gray-500', 'border-b-2');
+            });
+
+            event.target.classList.remove('border-transparent', 'text-gray-500', 'border-b-2');
+            event.target.classList.add('border-blue-500', 'text-blue-600', 'bg-blue-50', 'border-b-3');
+        }
+
+        function generateCargoNumber() {
+            const timestamp = Date.now().toString(36);
+            const random = Math.random().toString(36).substr(2, 5);
+            const numero = `CG-${timestamp}-${random}`.toUpperCase();
+            document.getElementById('cargoNumero').value = numero;
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            
+            // Si c'est le modal de cargaison, générer un numéro automatiquement
+            if (modalId === 'cargoModal') {
+                generateCargoNumber();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            const form = document.querySelector(`#${modalId} form`);
+            if (form) form.reset();
+            
+            // Réinitialiser les champs spéciaux du modal cargaison
+            if (modalId === 'cargoModal') {
+                document.getElementById('cargoNumero').value = '';
+                document.getElementById('cargoNbProduits').textContent = '0';
+                document.getElementById('cargoPrixTotal').textContent = '0 F';
+            }
+        }
+
+        window.onclick = function (event) {
+            const modals = document.querySelectorAll('.fixed.inset-0');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        }
+
+        document.getElementById('productForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            addProduct();
+        });
+
+        document.getElementById('cargoForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            addCargo();
+        });
+
+        function addProduct() {
+            const name = document.getElementById('productName').value;
+            const type = document.getElementById('productType').value;
+            const weight = document.getElementById('productWeight').value;
+            const fragile = document.getElementById('productFragile').checked;
+
+            apiService.createProduit({ libelle: name, type, poids: weight, fragile })
+                .then(() => { /* mise à jour du DOM */ });
+
+            const typeColors = {
+                'Alimentaire': 'bg-green-100 text-green-800',
+                'Chimique': 'bg-red-100 text-red-800',
+                'Matériel': 'bg-blue-100 text-blue-800'
+            };
+
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="text-sm font-medium text-gray-900">${name}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${typeColors[type]}">
+                        ${type}
+                    </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${weight} kg</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm ${fragile ? 'text-red-600' : 'text-green-600'}">${fragile ? 'Oui' : 'Non'}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <div class="flex space-x-2">
+                        <button class="text-blue-600 hover:text-blue-900">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="text-yellow-600 hover:text-yellow-900">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-red-600 hover:text-red-900" onclick="deleteProduct(this)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+
+            document.getElementById('productsTable').appendChild(newRow);
+            closeModal('productModal');
+
+            newRow.style.backgroundColor = '#f0f9ff';
+            setTimeout(() => {
+                newRow.style.backgroundColor = '';
+            }, 2000);
+        }
+
+        function addCargo() {
+            const typeEl = document.getElementById('cargoType');
+            const distanceEl = document.getElementById('cargoDistance');
+            const poidsMaxEl = document.getElementById('cargoPoidsMax');
+            const lieuDepartEl = document.getElementById('cargoLieuDepart');
+            const lieuArriveeEl = document.getElementById('cargoLieuArrivee');
+            
+            if (!typeEl || !distanceEl || !poidsMaxEl || !lieuDepartEl || !lieuArriveeEl) {
+                console.error('Elements manquants dans le formulaire');
+                return;
+            }
+            
+            const type = typeEl.value;
+            const distance = parseInt(distanceEl.value);
+            const poidsMax = parseInt(poidsMaxEl.value);
+            const lieuDepart = lieuDepartEl.value;
+            const lieuArrivee = lieuArriveeEl.value;
+            
+            const latDepartEl = document.getElementById('cargoLatDepart');
+            const lonDepartEl = document.getElementById('cargoLongDepart');
+            const latArriveeEl = document.getElementById('cargoLatArrivee');
+            const lonArriveeEl = document.getElementById('cargoLongArrivee');
+
+            if (!latDepartEl || !lonDepartEl || !latArriveeEl || !lonArriveeEl) {
+                console.error('Coordonnées manquantes');
+                return;
+            }
+
+            apiService.createCargaison({
+                type,
+                poidsMax,
+                lieuDepart: { 
+                    nom: lieuDepart,
+                    latitude: parseFloat(latDepartEl.value),
+                    longitude: parseFloat(lonDepartEl.value)
+                },
+                lieuArrivee: { 
+                    nom: lieuArrivee,
+                    latitude: parseFloat(latArriveeEl.value),
+                    longitude: parseFloat(lonArriveeEl.value)
+                }
+            }).then((response) => {
+                console.log('Cargaison créée:', response);
+                closeModal('cargoModal');
+                if (window.appManager) {
+                    window.appManager.loadInitialData().then(() => {
+                        window.appManager.updateTables();
+                        window.appManager.updateDashboard();
+                    });
+                }
+                showSuccess('Cargaison créée avec succès');
+            }).catch(error => {
+                console.error('Erreur création cargaison:', error);
+                showError('Erreur lors de la création de la cargaison');
+            });
+
+            let cargaison;
+            if (type === "Routière") cargaison = new Routiere(10);
+            else if (type === "Maritime") cargaison = new Maritime(10);
+            else if (type === "Aérienne") cargaison = new Aerienne(10);
+
+            cargaisons.push(cargaison);
+
+            const icons = {
+                'Routière': 'fas fa-truck',
+                'Maritime': 'fas fa-ship',
+                'Aérienne': 'fas fa-plane'
+            };
+
+            const statusColors = {
+                'Planifiée': 'bg-yellow-100 text-yellow-800',
+                'En transit': 'bg-blue-100 text-blue-800',
+                'Livrée': 'bg-green-100 text-green-800'
+            };
+
+            const cargoNumber = document.querySelectorAll('#cargaisonsGrid > div').length + 1;
+            const paddedNumber = cargoNumber.toString().padStart(3, '0');
+
+            const newCard = document.createElement('div');
+            newCard.className = 'bg-white overflow-hidden shadow rounded-lg';
+            newCard.innerHTML = `
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center">
+                            <i class="${icons[type]} text-gray-500 mr-2"></i>
+                            <h3 class="text-lg font-medium text-gray-900">Cargaison #${paddedNumber}</h3>
+                        </div>
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${statusColors[status]}">
+                            ${status}
+                        </span>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-sm text-gray-500">Type:</span>
+                            <span class="text-sm text-gray-900">${type}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm text-gray-500">Destination:</span>
+                            <span class="text-sm text-gray-900">${destination}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm text-gray-500">Produits:</span>
+                            <span class="text-sm text-gray-900">${products} article${products > 1 ? 's' : ''}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm text-gray-500">Coût:</span>
+                            <span class="text-sm font-medium text-gray-900">${parseInt(cost).toLocaleString()}€</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex justify-between">
+                        <button class="text-blue-600 hover:text-blue-900 text-sm font-medium">
+                            Voir détails
+                        </button>
+                        <div class="flex space-x-2">
+                            <button class="text-yellow-600 hover:text-yellow-900">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="text-red-600 hover:text-red-900" onclick="deleteCargo(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('cargaisonsGrid').appendChild(newCard);
+            closeModal('cargoModal');
+
+            newCard.style.transform = 'scale(0.95)';
+            newCard.style.opacity = '0.5';
+            setTimeout(() => {
+                newCard.style.transform = 'scale(1)';
+                newCard.style.opacity = '1';
+                newCard.style.transition = 'all 0.3s ease';
+            }, 100);
+        }
+
+        function deleteProduct(button) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) {
+                const row = button.closest('tr');
+                row.style.opacity = '0.5';
+                row.style.transform = 'translateX(-20px)';
+                row.style.transition = 'all 0.3s ease';
+
+                setTimeout(() => {
+                    row.remove();
+                }, 300);
+            }
+        }
+
+        function deleteCargo(button) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette cargaison ?')) {
+                const card = button.closest('.bg-white');
+                card.style.opacity = '0.5';
+                card.style.transform = 'scale(0.95)';
+                card.style.transition = 'all 0.3s ease';
+
+                setTimeout(() => {
+                    card.remove();
+                }, 300);
+            }
+        }
+
+        const searchInput = document.querySelector('input[placeholder="Rechercher..."]');
+        if (searchInput) {
+            searchInput.addEventListener('input', function (e) {
+            const searchTerm = e.target.value.toLowerCase();
+
+            const productRows = document.querySelectorAll('#productsTable tr');
+            productRows.forEach(row => {
+                const productName = row.querySelector('.text-sm.font-medium')?.textContent.toLowerCase() || '';
+                const productType = row.querySelector('.rounded-full')?.textContent.toLowerCase() || '';
+
+                if (productName.includes(searchTerm) || productType.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            const cargoCards = document.querySelectorAll('#cargaisonsGrid > div');
+            cargoCards.forEach(card => {
+                const cardText = card.textContent.toLowerCase();
+
+                if (cardText.includes(searchTerm)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const statsCards = document.querySelectorAll('.grid > .bg-white');
+            statsCards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                    card.style.transition = 'all 0.3s ease';
+                }, index * 100);
+            });
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                const visibleModal = document.querySelector('.fixed.inset-0:not(.hidden)');
+                if (visibleModal) {
+                    visibleModal.classList.add('hidden');
+                }
+            }
+
+            if (e.ctrlKey && e.key === 'n') {
+                e.preventDefault();
+                if (document.getElementById('products').classList.contains('hidden') === false) {
+                    openModal('productModal');
+                }
+            }
+
+            if (e.ctrlKey && e.key === 'm') {
+                e.preventDefault();
+                if (document.getElementById('cargaisons').classList.contains('hidden') === false) {
+                    openModal('cargoModal');
+                }
+            }
+        });
+    </script>
+
+    <script>
+        // Initialisation des données globales
+        window.cargaisons = [];
+</script>
+
+
+</body>
+
+</html>

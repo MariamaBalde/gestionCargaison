@@ -1,0 +1,22 @@
+{
+  "name": "cargomanager-pro",
+  "version": "2.0.0",
+  "description": "Système de gestion complète des cargaisons avec API PHP et interface TypeScript",
+  "main": "index.js",
+  "scripts": {
+    "build": "npx tsc",
+    "dev": "npx tsc --watch",
+    "serve": "php -S localhost:8000",
+    "serve-api": "php -S localhost:8001 -t api/",
+    "json-server": "json-server --watch db.json --port 3001",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["cargo", "shipping", "logistics", "typescript", "php"],
+  "author": "CargoManager Team",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "json-server": "^0.17.4"
+  }
+}
