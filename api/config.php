@@ -159,7 +159,47 @@ function validateEmail($email) {
 
 // Fonction pour valider un numéro de téléphone
 function validatePhone($phone) {
-    return preg_match('/^\+?[0-9]{10,15}$/', $phone);
+    if (empty($phone)) return false;
+    
+    // Supprimer les espaces et caractères spéciaux
+    $cleanPhone = preg_replace('/[^0-9+]/', '', $phone);
+    
+    // Accepter les formats:
+    // - +221xxxxxxxxx (avec indicatif Sénégal)
+    // - 221xxxxxxxxx (sans le +)
+    // - xxxxxxxxx (numéro local, on ajoute automatiquement +221)
+    if (preg_match('/^\+?221[0-9]{9}$/', $cleanPhone)) {
+        return true;
+    }
+    
+    // Numéro local sénégalais (7 ou 8 premiers chiffres)
+    if (preg_match('/^[7-8][0-9]{8}$/', $cleanPhone)) {
+        return true;
+    }
+    
+    // Autres formats internationaux
+    return preg_match('/^\+?[0-9]{10,15}$/', $cleanPhone);
+}
+
+// Fonction pour formater un numéro de téléphone
+function formatPhone($phone) {
+    if (empty($phone)) return $phone;
+    
+    // Supprimer les espaces et caractères spéciaux
+    $cleanPhone = preg_replace('/[^0-9+]/', '', $phone);
+    
+    // Si c'est un numéro local sénégalais (commence par 7 ou 8)
+    if (preg_match('/^[7-8][0-9]{8}$/', $cleanPhone)) {
+        return '+221' . $cleanPhone;
+    }
+    
+    // Si c'est déjà au format international sans +
+    if (preg_match('/^221[0-9]{9}$/', $cleanPhone)) {
+        return '+' . $cleanPhone;
+    }
+    
+    // Sinon, retourner tel quel
+    return $cleanPhone;
 }
 
 // Fonction pour calculer la distance entre deux points géographiques

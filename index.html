@@ -321,12 +321,24 @@
                                 <input type="number" id="nombreColis" min="1" required class="w-full p-2 border rounded-md">
                             </div>
                             <div>
+                                <label class="block text-sm font-medium mb-1">Poids total (kg)</label>
+                                <input type="number" id="poidsTotal" min="0.1" step="0.1" required class="w-full p-2 border rounded-md">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
                                 <label class="block text-sm font-medium mb-1">Type de cargaison</label>
                                 <select id="typeCargaisonColis" required class="w-full p-2 border rounded-md">
                                     <option value="">Sélectionner</option>
                                     <option value="Maritime">Maritime</option>
                                     <option value="Aérienne">Aérienne</option>
                                     <option value="Routière">Routière</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Cargaison</label>
+                                <select id="cargaisonSelect" required class="w-full p-2 border rounded-md">
+                                    <option value="">Sélectionner une cargaison</option>
                                 </select>
                             </div>
                         </div>

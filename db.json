@@ -114,52 +114,6 @@
             "dateCreation": "2025-08-16T21:38:51+00:00",
             "dateDepart": null,
             "dateArrivee": null
-        },
-        {
-            "id": "CG-68a0fad8a6139-D87A51",
-            "numero": "CG-D3SRFA-9SHSAU",
-            "type": "Maritime",
-            "distance": 2512.84,
-            "poidsMax": 1500,
-            "produits": [],
-            "lieuDepart": {
-                "latitude": 11.6921,
-                "longitude": 17.1134,
-                "nom": "Tambacounda"
-            },
-            "lieuArrivee": {
-                "latitude": 28.8556,
-                "longitude": 1.3522,
-                "nom": "Thies"
-            },
-            "etatAvancement": "EN_ATTENTE",
-            "etatGlobal": "OUVERT",
-            "dateCreation": "2025-08-16T21:40:40+00:00",
-            "dateDepart": null,
-            "dateArrivee": null
-        },
-        {
-            "id": "CG-68a112e523428-24E916",
-            "numero": "CG-8FO43V-32HTLV",
-            "type": "Maritime",
-            "distance": 4168.33,
-            "poidsMax": 1050,
-            "produits": [],
-            "lieuDepart": {
-                "latitude": 14.6928,
-                "longitude": -17.4466,
-                "nom": "Pikine"
-            },
-            "lieuArrivee": {
-                "latitude": 48.8556,
-                "longitude": 1.3522,
-                "nom": "Thies"
-            },
-            "etatAvancement": "EN_ATTENTE",
-            "etatGlobal": "OUVERT",
-            "dateCreation": "2025-08-16T23:23:17+00:00",
-            "dateDepart": null,
-            "dateArrivee": null
         }
     ],
     "clients": [
@@ -187,6 +141,33 @@
             "adresse": "123 Rue de la Paix, 75001 Paris",
             "email": "marie.dupont@email.com",
             "dateCreation": "2025-08-14T21:37:20+00:00"
+        },
+        {
+            "id": "CLI-68a223fe1948b-DC00D7",
+            "nom": "Barry",
+            "prenom": "Diao",
+            "telephone": "+221773265252",
+            "adresse": "Guediawaye",
+            "email": "diao@gmail.com",
+            "dateCreation": "2025-08-17T18:48:30+00:00"
+        },
+        {
+            "id": "CLI-68a224a973d83-78AD31",
+            "nom": "Baldé",
+            "prenom": "Khady",
+            "telephone": "77654324567",
+            "adresse": "Dakar\nsenegal",
+            "email": "khady@gmail.com",
+            "dateCreation": "2025-08-17T18:51:21+00:00"
+        },
+        {
+            "id": "CLI-68a275493d1b3-0821A8",
+            "nom": "Baldé",
+            "prenom": "Mariama",
+            "telephone": "+221774047668",
+            "adresse": "Dakar\nsenegal",
+            "email": "",
+            "dateCreation": "2025-08-18T00:35:21+00:00"
         }
     ],
     "colis": [
@@ -216,6 +197,132 @@
                     "type": "Matériel"
                 }
             ]
+        },
+        {
+            "id": "COL-68a1af887fd01-9E22E3",
+            "code": "COL-L9X2N3-4A5B6-4FB2AD",
+            "expediteurId": "CLI-001",
+            "destinataireId": "CLI-002",
+            "nombreColis": 2,
+            "poidsTotal": 35,
+            "typeCargaison": "Maritime",
+            "prix": 29500,
+            "etat": "EN_ATTENTE",
+            "dateCreation": "2025-08-17T10:31:36+00:00",
+            "dateArrivee": null,
+            "dateRecuperation": null,
+            "cargaisonId": "CG-L9X2N3-4A5B6",
+            "produits": [
+                {
+                    "libelle": "Colis standard",
+                    "poids": 35
+                }
+            ]
+        },
+        {
+            "id": "COL-68a1b0389eefb-A846F6",
+            "code": "COL-L9X2N3-4A5B6-82981A",
+            "expediteurId": "CLI-002",
+            "destinataireId": "CLI-689e5710526d5-5AF751",
+            "nombreColis": 2,
+            "poidsTotal": 100,
+            "typeCargaison": "Maritime",
+            "prix": 62000,
+            "etat": "EN_ATTENTE",
+            "dateCreation": "2025-08-17T10:34:32+00:00",
+            "dateArrivee": null,
+            "dateRecuperation": null,
+            "cargaisonId": "CG-L9X2N3-4A5B6",
+            "produits": [
+                {
+                    "libelle": "Colis standard",
+                    "poids": 100
+                }
+            ]
+        },
+        {
+            "id": "COL-68a21246bb306-61D3C2",
+            "code": "COL-COFUPE-Y068SK-0D8434",
+            "expediteurId": "CLI-002",
+            "destinataireId": "CLI-689e5710526d5-5AF751",
+            "nombreColis": 2,
+            "poidsTotal": 100,
+            "typeCargaison": "Maritime",
+            "prix": 78323.5,
+            "etat": "EN_ATTENTE",
+            "dateCreation": "2025-08-17T17:32:54+00:00",
+            "dateArrivee": null,
+            "dateRecuperation": null,
+            "cargaisonId": "CG-68a0fa6b5c669-875955",
+            "produits": [
+                {
+                    "libelle": "Colis standard",
+                    "poids": 100
+                }
+            ]
+        },
+        {
+            "id": "COL-68a2245362c46-03C89D",
+            "code": "COL-COFUPE-Y068SK-4A4069",
+            "expediteurId": "CLI-68a223fe1948b-DC00D7",
+            "destinataireId": "CLI-001",
+            "nombreColis": 2,
+            "poidsTotal": 100,
+            "typeCargaison": "Maritime",
+            "prix": 78323.5,
+            "etat": "EN_ATTENTE",
+            "dateCreation": "2025-08-17T18:49:55+00:00",
+            "dateArrivee": null,
+            "dateRecuperation": null,
+            "cargaisonId": "CG-68a0fa6b5c669-875955",
+            "produits": [
+                {
+                    "libelle": "Colis standard",
+                    "poids": 100
+                }
+            ]
+        },
+        {
+            "id": "COL-68a2251dd7121-A5E56B",
+            "code": "COL-JZFGKY-P1M1K5-6759B6",
+            "expediteurId": "CLI-68a224a973d83-78AD31",
+            "destinataireId": "CLI-68a223fe1948b-DC00D7",
+            "nombreColis": 2,
+            "poidsTotal": 5,
+            "typeCargaison": "Routière",
+            "prix": 10000,
+            "etat": "EN_ATTENTE",
+            "dateCreation": "2025-08-17T18:53:17+00:00",
+            "dateArrivee": null,
+            "dateRecuperation": null,
+            "cargaisonId": "CG-689e571050793-3B2976",
+            "produits": [
+                {
+                    "libelle": "Colis standard",
+                    "poids": 5
+                }
+            ]
+        },
+        {
+            "id": "COL-68a2751b6315d-3237AD",
+            "code": "COL-JZFGKY-P1M1K5-CF1F73",
+            "expediteurId": "CLI-689e5710526d5-5AF751",
+            "destinataireId": "CLI-001",
+            "nombreColis": 2,
+            "poidsTotal": 23,
+            "typeCargaison": "Routière",
+            "prix": 14276.2,
+            "etat": "EN_ATTENTE",
+            "dateCreation": "2025-08-18T00:34:35+00:00",
+            "dateArrivee": null,
+            "dateRecuperation": null,
+            "cargaisonId": "CG-689e571050793-3B2976",
+            "produits": [
+                {
+                    "libelle": "Colis standard",
+                    "poids": 23
+                }
+            ]
         }
     ],
     "produits": [
@@ -240,6 +347,15 @@
             "poids": 1.2,
             "fragile": false,
             "toxicite": 3
+        },
+        {
+            "id": "PROD-68a1a5e1f1aea-130E6E",
+            "libelle": "eau de javel",
+            "type": "Chimique",
+            "poids": 500,
+            "fragile": false,
+            "dateCreation": "2025-08-17T09:50:25+00:00",
+            "toxicite": 1
         }
     ],
     "parametres": {

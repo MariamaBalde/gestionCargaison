@@ -10,7 +10,12 @@ $scriptName = $_SERVER['SCRIPT_NAME'];
 
 // Nettoyer l'URI
 $basePath = str_replace('index.php', '', $scriptName);
-$route = str_replace($basePath, '', $requestUri);
+$route = $requestUri;
+if ($basePath !== '/' && strpos($requestUri, $basePath) === 0) {
+    $route = substr($requestUri, strlen($basePath));
+} elseif ($basePath === '/') {
+    $route = ltrim($requestUri, '/');
+}
 
 // Supprimer les paramètres de requête
 if (($pos = strpos($route, '?')) !== false) {
@@ -33,10 +38,7 @@ $routes = [
 
 // Router les requêtes
 try {
-    // Debug: log the route and method
-    $routeParts = explode('/', $route);
-    error_log("API Route Debug: route='$route', method='$method', routeParts=" . json_encode($routeParts));
-    
+
     // Route racine - informations sur l'API
     if (empty($route)) {
         sendResponse([
@@ -74,7 +76,7 @@ try {
             $_SERVER['ROUTE_PARAMS'] = array_slice($routeParts, 1);
             require_once $routes[$mainRoute];
         } else {
-            sendError('Route non trouvée: ' . $mainRoute . ' (route complète: ' . $route . ')', 404);
+            sendError('Route non trouvée. mainRoute: ' . $mainRoute . ', route: ' . $route . ', routeParts: ' . json_encode($routeParts), 404);
         }
     }
     
@@ -96,6 +98,9 @@ function handleSearch() {
     $type = $_GET['type'] ?? '';
     $code = $_GET['code'] ?? '';
     $query = $_GET['q'] ?? '';
+    $lieuDepart = $_GET['lieuDepart'] ?? '';
+    $lieuArrivee = $_GET['lieuArrivee'] ?? '';
+    $typeCargaison = $_GET['typeCargaison'] ?? '';
     
     if (empty($type)) {
         sendError('Le paramètre "type" est requis');
@@ -106,19 +111,39 @@ function handleSearch() {
     
     switch ($type) {
         case 'cargaisons':
-            if (!empty($code)) {
-                foreach ($db['cargaisons'] as $cargaison) {
-                    if (stripos($cargaison['numero'], $code) !== false) {
-                        $results[] = $cargaison;
-                    }
+            foreach ($db['cargaisons'] as $cargaison) {
+                $match = true;
+                
+                // Filtrer par code si fourni
+                if (!empty($code) && stripos($cargaison['numero'], $code) === false) {
+                    $match = false;
                 }
-            } elseif (!empty($query)) {
-                foreach ($db['cargaisons'] as $cargaison) {
-                    if (stripos($cargaison['lieuDepart']['nom'], $query) !== false ||
-                        stripos($cargaison['lieuArrivee']['nom'], $query) !== false ||
-                        stripos($cargaison['type'], $query) !== false) {
-                        $results[] = $cargaison;
-                    }
+                
+                // Filtrer par lieu de départ si fourni
+                if (!empty($lieuDepart) && stripos($cargaison['lieuDepart']['nom'], $lieuDepart) === false) {
+                    $match = false;
+                }
+                
+                // Filtrer par lieu d'arrivée si fourni
+                if (!empty($lieuArrivee) && stripos($cargaison['lieuArrivee']['nom'], $lieuArrivee) === false) {
+                    $match = false;
+                }
+                
+                // Filtrer par type de cargaison si fourni
+                if (!empty($typeCargaison) && $cargaison['type'] !== $typeCargaison) {
+                    $match = false;
+                }
+                
+                // Si recherche générale sans filtres spécifiques
+                if (!empty($query) && empty($code) && empty($lieuDepart) && empty($lieuArrivee) && empty($typeCargaison)) {
+                    $match = (stripos($cargaison['lieuDepart']['nom'], $query) !== false ||
+                             stripos($cargaison['lieuArrivee']['nom'], $query) !== false ||
+                             stripos($cargaison['type'], $query) !== false ||
+                             stripos($cargaison['numero'], $query) !== false);
+                }
+                
+                if ($match) {
+                    $results[] = $cargaison;
                 }
             }
             break;

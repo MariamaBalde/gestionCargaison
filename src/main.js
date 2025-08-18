@@ -20,13 +20,17 @@ class ApiService {
 
         try {
             const response = await fetch(url, config);
+            const data = await response.json().catch(() => ({}));
             
             if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+                // Si c'est une erreur avec un message spécifique, le retourner plutôt que de lancer une exception
+                if (data.message || data.error) {
+                    return { error: true, message: data.message || 'Une erreur est survenue' };
+                }
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             }
 
-            return await response.json();
+            return data;
         } catch (error) {
             console.error(`API Request failed: ${endpoint}`, error);
             throw error;
@@ -87,7 +91,7 @@ class ApiService {
     }
 
     async suivreColis(code) {
-        return this.request(`/search?type=colis&code=${encodeURIComponent(code)}`);
+        return this.request(`/colis/suivi?code=${encodeURIComponent(code)}`);
     }
 
     // Produits
@@ -106,13 +110,18 @@ class ApiService {
 
     // Recherche
     async rechercherCargaisons(filters) {
-        const params = new URLSearchParams({ type: 'cargaisons', ...filters }).toString();
+        const cleanFilters = { type: 'cargaisons' };
+        Object.keys(filters).forEach(key => {
+            if (filters[key] && filters[key].trim() !== '') {
+                cleanFilters[key] = filters[key];
+            }
+        });
+        const params = new URLSearchParams(cleanFilters).toString();
         return this.request(`/search?${params}`);
     }
 
     async rechercherColis(code) {
-        const params = new URLSearchParams({ type: 'colis', code }).toString();
-        return this.request(`/search?${params}`);
+        return this.request(`/colis/${code}`);
     }
 }
 
@@ -149,6 +158,7 @@ class AppManager {
             this.showError('Erreur de connexion à l\'API. Données locales utilisées.');
         }
     }
+
 
     setupEventListeners() {
         // Formulaire produit
@@ -251,16 +261,28 @@ class AppManager {
 
     async addColis() {
         try {
+            const expediteurIndex = document.getElementById('expediteurSelect').value;
+            const destinataireIndex = document.getElementById('destinataireSelect').value;
+            const cargaisonIndex = document.getElementById('cargaisonSelect').value;
+            
+            if (!expediteurIndex || !destinataireIndex || !cargaisonIndex) {
+                this.showError('Tous les champs obligatoires doivent être remplis');
+                return;
+            }
+            
             const colisData = {
-                expediteurId: window.clients[document.getElementById('expediteurSelect').value].id,
-                destinataireId: window.clients[document.getElementById('destinataireSelect').value].id,
+                expediteurId: window.clients[expediteurIndex].id,
+                destinataireId: window.clients[destinataireIndex].id,
                 nombreColis: parseInt(document.getElementById('nombreColis').value),
+                poidsTotal: parseFloat(document.getElementById('poidsTotal').value),
                 typeCargaison: document.getElementById('typeCargaisonColis').value,
-                produits: [{ libelle: 'Colis standard', poids: 1 }] // Produit factice
+                cargaisonId: window.cargaisons[cargaisonIndex].id,
+                produits: [{ libelle: 'Colis standard', poids: parseFloat(document.getElementById('poidsTotal').value) }]
             };
 
-            const newColis = await this.apiService.createColis(colisData);
-            window.colisData.push(newColis);
+            const response = await this.apiService.createColis(colisData);
+            const newColisItem = response.data || response;
+            window.colisData.push(newColisItem);
             
             this.updateColisTable();
             document.getElementById('colisForm').reset();
@@ -276,10 +298,11 @@ class AppManager {
                 code: document.getElementById('searchCargaisonCode').value,
                 lieuDepart: document.getElementById('searchLieuDepart').value,
                 lieuArrivee: document.getElementById('searchLieuArrivee').value,
-                type: document.getElementById('searchTypeCargaison').value
+                typeCargaison: document.getElementById('searchTypeCargaison').value
             };
 
-            const resultats = await this.apiService.rechercherCargaisons(filters);
+            const response = await this.apiService.rechercherCargaisons(filters);
+            const resultats = response.data || response || [];
             this.afficherResultatsCargaisons(resultats);
         } catch (error) {
             this.showError('Erreur de recherche: ' + error.message);
@@ -294,9 +317,10 @@ class AppManager {
                 return;
             }
 
-            const colis = await this.apiService.rechercherColis(code);
-            window.currentSearchedColis = colis;
-            this.afficherResultatsColis(colis);
+            const response = await this.apiService.rechercherColis(code);
+            const colisData = response.data || response;
+            window.currentSearchedColis = colisData;
+            this.afficherResultatsColis(colisData);
             document.getElementById('colisActions')?.classList.remove('hidden');
         } catch (error) {
             this.showError('Code de colis introuvable ou colis annulé');
@@ -312,8 +336,15 @@ class AppManager {
                 return;
             }
 
-            const colis = await this.apiService.suivreColis(code);
-            this.afficherSuiviColis(colis);
+            const response = await this.apiService.suivreColis(code);
+            
+            if (response.error || response.message) {
+                this.afficherErreurSuivi(response.message);
+                return;
+            }
+            
+            const colisData = response.data || response;
+            this.afficherSuiviColis(colisData);
         } catch (error) {
             this.afficherErreurSuivi();
         }
@@ -445,9 +476,10 @@ class AppManager {
 
         tbody.innerHTML = '';
         
-        (window.colisData || []).forEach(colis => {
-            const expediteur = window.clients?.find(c => c.id === colis.expediteurId);
-            const destinataire = window.clients?.find(c => c.id === colis.destinataireId);
+        (window.colisData || []).forEach(item => {
+            const colis = item.colis || item;
+            const expediteur = item.expediteur || window.clients?.find(c => c.id === colis.expediteurId);
+            const destinataire = item.destinataire || window.clients?.find(c => c.id === colis.destinataireId);
 
             const statusColors = {
                 'EN_ATTENTE': 'bg-yellow-100 text-yellow-800',
@@ -460,16 +492,16 @@ class AppManager {
 
             const row = document.createElement('tr');
             row.innerHTML = `
-                <td class="px-6 py-4 text-sm font-mono">${colis.code}</td>
-                <td class="px-6 py-4 text-sm">${expediteur?.prenom} ${expediteur?.nom}</td>
-                <td class="px-6 py-4 text-sm">${destinataire?.prenom} ${destinataire?.nom}</td>
-                <td class="px-6 py-4 text-sm">${colis.typeCargaison}</td>
+                <td class="px-6 py-4 text-sm font-mono">${colis.code || 'N/A'}</td>
+                <td class="px-6 py-4 text-sm">${expediteur?.prenom || 'N/A'} ${expediteur?.nom || ''}</td>
+                <td class="px-6 py-4 text-sm">${destinataire?.prenom || 'N/A'} ${destinataire?.nom || ''}</td>
+                <td class="px-6 py-4 text-sm">${colis.typeCargaison || 'N/A'}</td>
                 <td class="px-6 py-4">
                     <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${statusColors[colis.etat] || 'bg-gray-100 text-gray-800'}">
                         ${(colis.etat || 'INCONNU').replace('_', ' ')}
                     </span>
                 </td>
-                <td class="px-6 py-4 text-sm font-medium">${colis.prix?.toLocaleString()} F</td>
+                <td class="px-6 py-4 text-sm font-medium">${colis.prix?.toLocaleString() || '0'} F</td>
                 <td class="px-6 py-4 text-sm">
                     <button onclick="appManager.voirRecu('${colis.code}')" class="text-blue-600 hover:text-blue-900 mr-2">
                         <i class="fas fa-receipt"></i>
@@ -495,6 +527,17 @@ class AppManager {
             destinataireSelect.innerHTML = '<option value="">Sélectionner un client</option>';
             (window.clients || []).forEach((client, index) => {
                 destinataireSelect.innerHTML += `<option value="${index}">${client.prenom} ${client.nom}</option>`;
+            });
+        }
+        
+        // Mettre à jour le sélecteur de cargaisons
+        const cargaisonSelect = document.getElementById('cargaisonSelect');
+        if (cargaisonSelect) {
+            cargaisonSelect.innerHTML = '<option value="">Sélectionner une cargaison</option>';
+            (window.cargaisons || []).forEach((cargaison, index) => {
+                if (cargaison.etatGlobal === 'OUVERT') {
+                    cargaisonSelect.innerHTML += `<option value="${index}">${cargaison.numero} (${cargaison.type})</option>`;
+                }
             });
         }
     }
@@ -530,13 +573,15 @@ class AppManager {
         
         if (!searchResults || !searchContent) return;
 
-        if (cargaisons.length === 0) {
+        const cargaisonsList = Array.isArray(cargaisons) ? cargaisons : [];
+
+        if (cargaisonsList.length === 0) {
             searchContent.innerHTML = '<p class="text-gray-500">Aucune cargaison trouvée.</p>';
         } else {
             searchContent.innerHTML = `
-                <h4 class="font-semibold mb-4">${cargaisons.length} cargaison(s) trouvée(s) :</h4>
+                <h4 class="font-semibold mb-4">${cargaisonsList.length} cargaison(s) trouvée(s) :</h4>
                 <div class="space-y-4">
-                    ${cargaisons.map(c => `
+                    ${cargaisonsList.map(c => `
                         <div class="border rounded-lg p-4">
                             <div class="flex justify-between items-start">
                                 <div>
@@ -558,14 +603,15 @@ class AppManager {
         searchResults.classList.remove('hidden');
     }
 
-    afficherResultatsColis(colis) {
+    afficherResultatsColis(colisData) {
         const searchResults = document.getElementById('searchResults');
         const searchContent = document.getElementById('searchContent');
         
         if (!searchResults || !searchContent) return;
 
-        const expediteur = window.clients?.find(c => c.id === colis.expediteurId);
-        const destinataire = window.clients?.find(c => c.id === colis.destinataireId);
+        const colis = colisData.colis || colisData;
+        const expediteur = colisData.expediteur || window.clients?.find(c => c.id === colis.expediteurId);
+        const destinataire = colisData.destinataire || window.clients?.find(c => c.id === colis.destinataireId);
 
         searchContent.innerHTML = `
             <h4 class="font-semibold mb-4">Colis trouvé :</h4>
@@ -589,14 +635,15 @@ class AppManager {
         searchResults.classList.remove('hidden');
     }
 
-    afficherSuiviColis(colis) {
+    afficherSuiviColis(colisData) {
         const suiviResults = document.getElementById('suiviResults');
         const suiviStatus = document.getElementById('suiviStatus');
         
         if (!suiviResults || !suiviStatus) return;
 
-        const expediteur = window.clients?.find(c => c.id === colis.expediteurId);
-        const destinataire = window.clients?.find(c => c.id === colis.destinataireId);
+        const colis = colisData.colis || colisData;
+        const expediteur = colisData.expediteur || (colis.expediteur ? colis.expediteur : window.clients?.find(c => c.id === colis.expediteurId));
+        const destinataire = colisData.destinataire || (colis.destinataire ? colis.destinataire : window.clients?.find(c => c.id === colis.destinataireId));
 
         const statusIcons = {
             'EN_ATTENTE': 'fa-clock text-yellow-500',
@@ -626,17 +673,19 @@ class AppManager {
         suiviResults.classList.remove('hidden');
     }
 
-    afficherErreurSuivi() {
+    afficherErreurSuivi(message = null) {
         const suiviResults = document.getElementById('suiviResults');
         const suiviStatus = document.getElementById('suiviStatus');
         
         if (!suiviResults || !suiviStatus) return;
 
+        const errorMessage = message || 'Ce code de suivi n\'existe pas ou le colis a été annulé.';
+
         suiviStatus.innerHTML = `
             <div class="text-red-600">
                 <i class="fas fa-exclamation-triangle text-4xl mb-4"></i>
                 <h3 class="text-xl font-semibold mb-2">Code introuvable</h3>
-                <p>Ce code de suivi n'existe pas ou le colis a été annulé.</p>
+                <p>${errorMessage}</p>
             </div>
         `;
         
@@ -699,7 +748,8 @@ class AppManager {
 
     async viewCargoDetails(id) {
         try {
-            const cargaison = await this.apiService.getCargaison(id);
+            const response = await this.apiService.getCargaison(id);
+            const cargaison = response.data || response;
             const details = `Détails de la cargaison ${cargaison.numero}:
 Type: ${cargaison.type}
 Distance: ${cargaison.distance} km
@@ -714,11 +764,12 @@ Prix: ${(cargaison.prix || 0).toLocaleString()} F`;
     }
 
     voirRecu(code) {
-        const colis = window.colisData?.find(c => c.code === code);
-        if (!colis) return;
+        const colisItem = window.colisData?.find(item => (item.colis || item).code === code);
+        if (!colisItem) return;
 
-        const expediteur = window.clients?.find(c => c.id === colis.expediteurId);
-        const destinataire = window.clients?.find(c => c.id === colis.destinataireId);
+        const colis = colisItem.colis || colisItem;
+        const expediteur = colisItem.expediteur || window.clients?.find(c => c.id === colis.expediteurId);
+        const destinataire = colisItem.destinataire || window.clients?.find(c => c.id === colis.destinataireId);
 
         const recu = `
 ========================================

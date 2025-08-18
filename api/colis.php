@@ -84,7 +84,19 @@ function getAllColis() {
 // Récupérer un colis par ID
 function getColis($id) {
     $db = readDatabase();
+    
+    // Essayer d'abord de trouver par ID
     $colis = findById($db['colis'], $id);
+    
+    // Si pas trouvé par ID, essayer par code
+    if (!$colis) {
+        foreach ($db['colis'] as $c) {
+            if ($c['code'] === $id) {
+                $colis = $c;
+                break;
+            }
+        }
+    }
     
     if (!$colis) {
         sendError('Colis non trouvé', 404);

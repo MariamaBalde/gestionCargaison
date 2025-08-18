@@ -131,7 +131,7 @@ function createClient() {
         'id' => $id,
         'nom' => trim($data['nom']),
         'prenom' => trim($data['prenom']),
-        'telephone' => trim($data['telephone']),
+        'telephone' => formatPhone(trim($data['telephone'])),
         'adresse' => trim($data['adresse'] ?? ''),
         'email' => trim($data['email'] ?? ''),
         'dateCreation' => date('c')
@@ -197,7 +197,11 @@ function updateClient($id) {
     
     foreach ($champsAutorisés as $champ) {
         if (isset($data[$champ])) {
-            $client[$champ] = trim($data[$champ]);
+            if ($champ === 'telephone') {
+                $client[$champ] = formatPhone(trim($data[$champ]));
+            } else {
+                $client[$champ] = trim($data[$champ]);
+            }
         }
     }
     
